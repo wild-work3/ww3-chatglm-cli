@@ -1,9 +1,10 @@
 # glm2cli 设计与实现（ww3 渠道插件契约）
 
 > glm2cli 是智谱清言（chatglm.cn 私有接口，IDE 指纹通道）的 **Go 单文件 CLI**。
-> 自 v2.0.0 起按 ww3 项目 `protocol/docs/PLUGIN_CLI.md` 契约重构：**既是独立命令行工具，也直接是
-> ww3 的渠道插件**（命令名 `glm2cli`，PluginID `glm`）。
-> 上游协议事实源：`chatglm2api/docs/PROTOCOL.md`（[实证] 结论不重复，本文只写 CLI 形态）。
+> 自 v2.0.0 起按 [ww3 的 CLI 契约](https://github.com/wild-work3/ww3-protocol/blob/main/docs/PLUGIN_CLI.md) 重构：**既是独立命令行工具，也直接是
+> ww3 的渠道插件**（本仓构建物 `chatglm-cli[.exe]`，`go install ./cmd/glm2cli` 产 `glm2cli`，PluginID `glm`）。
+> 上游协议事实源（仅供查阅，非构建依赖）：[chatglm2api/docs/PROTOCOL.md](https://github.com/pyichiban/chatglm2api/blob/main/docs/PROTOCOL.md)。
+> 主程序、协议、市场、自检工具的仓库地址见本仓 [README「ww3 项目仓库」](../README.md#8-ww3-项目仓库)。
 
 ---
 
@@ -31,11 +32,11 @@ internal/
   protocol/   ww3 main/protocol 底座副本（W3-28 惯例，只增不改；jsonl/rpc/plugin/meta/cli/stat/authflow/chat/errkind）
   cli/        命令壳：ww3 风格 FlagSet（双短横线全名、无位置参数）+ glm2cli 事件输出
   imgutil/    参考图拼版（单行左右布局+外框+标注）与图床上传
-scripts/build.sh          CGO_ENABLED=0 单文件，win/linux 双平台
+build.sh                  CGO_ENABLED=0，本机单文件构建，--target os/arch 供 CI 使用；scripts/build.sh 仅为转调垫片
 internal/{glm,channel}/testdata/contract.json   与 Python 仓逐字节一致的契约
 ```
 
-## 3. ww3 契约命令（protocol/docs/PLUGIN_CLI.md §2）
+## 3. ww3 契约命令（[PLUGIN_CLI.md §2](https://github.com/wild-work3/ww3-protocol/blob/main/docs/PLUGIN_CLI.md)）
 
 | 命令 | 行为 |
 |---|---|
