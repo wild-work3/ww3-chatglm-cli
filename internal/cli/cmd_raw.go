@@ -115,7 +115,7 @@ func runSchema() int {
 		"protocol": "ww3-plugin-cli/1 + glm2cli 事件契约",
 		"commands": []string{
 			// 契约命令（PLUGIN_CLI §2）
-			"call", "stdio", "manifest", "ping",
+			"call", "manifest", "ping",
 			// 可选能力命令
 			"images", "systemone",
 			// glm 便利命令

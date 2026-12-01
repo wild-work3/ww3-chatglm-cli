@@ -13,7 +13,6 @@
 | 身份 | 入口 | 说明 |
 |---|---|---|
 | ww3 渠道插件 | `glm2cli call --data <dir>` | core 每请求 spawn 一次进程，stdin 一帧 invoke → 事件流 + result（W3-20） |
-| ww3 长驻形态 | `glm2cli stdio` | JSONL RPC 循环（可选，core 未用） |
 | 人 / agent 直用 | `chat / images / conv-* / user / auth / login / ...` | 便利命令，glm2cli 自有 JSONL 事件契约 |
 
 - **能力面 = chatglm2api（Python 库）超集 + ww3 IPC 归一化**：多账号 authstore、生图/参考图改图、
@@ -41,7 +40,6 @@ internal/{glm,channel}/testdata/contract.json   与 Python 仓逐字节一致的
 | 命令 | 行为 |
 |---|---|
 | `call` | stdin 读一帧 invoke → 归一事件流 + 一帧 result → 退出。**只接受 `--data`** |
-| `stdio` | 同 registry 的 JSONL RPC 循环 |
 | `manifest` | 打印 manifest.json（`--out` 落文件） |
 | `ping` | 枚举 registry 全部方法，逐个 ✓ 打 stderr，退出 0 |
 | `systemone` | glm 渠道不支持 systemone.decide：命令存在、stderr 打 `not_supported`、退出 2 |
@@ -136,7 +134,7 @@ result/done/warn/error），stderr 只出日志；退出码 = glm.Error.Code：0
 
 chatgpt-cli 等同类工具照此结构移植：`internal/protocol`（原样复制）+ `internal/<chan>`（内核）+
 `internal/channel`（IPC 归一层）+ `internal/cli`（ww3 风格壳）。必须对齐的硬点：
-call/stdio 只认 `--data`；manifest/ping/systemone/images 命令形制；authstore 嵌套形+轮换落盘+
+call 只认 `--data`；manifest/ping/systemone/images 命令形制；authstore 嵌套形+轮换落盘+
 未知键保留；chat.generate 事件序列与 usage 归一；stderr/stdout 分离；退出码表。
 教训：注册命令时闭包捕获的 flag 指针必须每命令独立作用域（`cf`/`data` 复用变量会让所有命令
 读到最后一个命令的 flagset）——三个仓都踩过。

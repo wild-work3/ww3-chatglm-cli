@@ -55,7 +55,7 @@ go install ./cmd/glm2cli
 ## 3. 命令一览
 
 ```
-chatglm-cli call / stdio            ww3 JSONL IPC（call 为缺省命令）
+chatglm-cli call                    ww3 JSONL IPC（缺省命令）
 chatglm-cli manifest / ping          插件清单 / 控制面自检
 chatglm-cli chat --prompt <文字>      流式对话（JSONL 事件）
 chatglm-cli images --prompt <文字>    生图（经同一 IPC 实现）

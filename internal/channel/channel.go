@@ -49,15 +49,15 @@ type Channel struct {
 	cfg    map[string]any // config.json + --config 合并结果
 }
 
-// New 打开数据目录（懒建 auths/logs/stat 子目录）并加载 <data>/config.json。
+// New 打开数据目录（懒建 auths/logs/stats 子目录）并加载 <data>/config.json。
 func New(dataDir string) (*Channel, error) {
 	ch := &Channel{Data: dataDir, store: glm.NewW3Store(dataDir), logins: glm.NewLoginManager(dataDir)}
-	for _, sub := range []string{"auths", "logs", "stat"} {
+	for _, sub := range []string{"auths", "logs", "stats"} {
 		if err := os.MkdirAll(filepath.Join(dataDir, sub), 0o700); err != nil {
 			return nil, err
 		}
 	}
-	ch.stat = stat.Open(dataDir) // stat.Open 内部自拼 <dir>/stat 子目录
+	ch.stat = stat.OpenFor(dataDir, ID) // W3-58：统计平铺在 <data>/stats/plugin@<id>@<day>.jsonl
 	// config.json 缺失/损坏都容忍：插件应能在空配置下运行
 	if b, err := os.ReadFile(filepath.Join(dataDir, "config.json")); err == nil {
 		var m map[string]any

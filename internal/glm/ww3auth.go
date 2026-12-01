@@ -72,6 +72,9 @@ func sanitizeName(name string) string {
 	return b.String()
 }
 
+// authFilePrefix 是凭据文件名前缀。共享 auths 目录，按前缀认领本插件凭据（W3-58）。
+const authFilePrefix = "glm"
+
 // AuthFileName 缺省名：glm-<uid 前 12 位>（region 单一，无需再带前缀）。
 func AuthFileName(uid string) string {
 	uid = strings.TrimPrefix(strings.TrimSpace(uid), "glm-")
@@ -81,7 +84,7 @@ func AuthFileName(uid string) string {
 	if uid == "" {
 		uid = time.Now().UTC().Format("20060102150405")
 	}
-	return "glm-" + uid
+	return authFilePrefix + "-" + uid
 }
 
 // Save 原子写（tmp+rename 0600）。name 为空时按 uid 推导；返回实际写入的名字。
@@ -220,6 +223,10 @@ func (s *W3Store) List() (entries []W3Entry, bad []string, err error) {
 		}
 		name := strings.TrimSuffix(e.Name(), ".json")
 		if strings.HasSuffix(name, ".tmp") {
+			continue
+		}
+		// 共享 auths 目录，按前缀认领本插件凭据（W3-58）
+		if !strings.HasPrefix(name, authFilePrefix+"-") {
 			continue
 		}
 		a, err := s.Load(name)

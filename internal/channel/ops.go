@@ -337,15 +337,29 @@ func (ch *Channel) adoptRefreshToken(ctx context.Context, rt string) (string, *j
 
 // AuthMethods 本渠道唯一支持粘贴 refresh_token（form）。
 func (ch *Channel) AuthMethods(ctx context.Context, params jsonl.RawMessage) (json.RawMessage, *jsonl.ErrObj) {
-	methods := []authflow.Method{{
+	return mustJSON(authflow.MethodsResult{Region: ID, Methods: authMethodsRaw(),
+		Note: "refresh_token 每次刷新都会轮换，插件会自动落盘轮换值"}), nil
+}
+
+// methodFields 返回指定 form 方式的字段（auth.begin 与 auth.methods 共用一份）。
+func methodFields(method string) map[string]any {
+	for _, m := range authMethodsRaw() {
+		if m.ID == method {
+			return m.Fields
+		}
+	}
+	return nil
+}
+
+// authMethodsRaw 本渠道支持的全部登录方式。
+func authMethodsRaw() []authflow.Method {
+	return []authflow.Method{{
 		ID: glm.MethodForm, Type: authflow.TypeForm, Label: "粘贴 refresh_token", Default: true, Region: ID,
 		Description: "在浏览器登录 chatglm.cn 后，从 Cookie 复制 chatglm_refresh_token 提交（访客 token 无法使用，须登录账号）",
 		Fields: map[string]any{
 			"refresh_token": map[string]any{"type": "string", "title": "chatglm_refresh_token", "format": "password", "required": true},
 		},
 	}}
-	return mustJSON(authflow.MethodsResult{Region: ID, Methods: methods,
-		Note: "refresh_token 每次刷新都会轮换，插件会自动落盘轮换值"}), nil
 }
 
 type flowParams struct {
@@ -358,6 +372,9 @@ type flowParams struct {
 }
 
 // AuthBegin 发起 form 登录：同步返回 waiting_input。
+//
+// W3-73：BeginResult 必须带 fields，否则前端渲染不出输入框（form 型流程没有
+// callback_url / can_paste_callback，只靠 fields 判断要不要出表单）。
 func (ch *Channel) AuthBegin(ctx context.Context, params jsonl.RawMessage) (json.RawMessage, *jsonl.ErrObj) {
 	var p flowParams
 	_ = json.Unmarshal(params, &p)
@@ -366,7 +383,8 @@ func (ch *Channel) AuthBegin(ctx context.Context, params jsonl.RawMessage) (json
 		return nil, mapClientErr(err)
 	}
 	return mustJSON(authflow.BeginResult{FlowID: f.ID, Type: authflow.TypeForm, Method: f.Method,
-		State: f.State, Prompt: f.Hint, ExpiresAt: expText(f.ExpiresAt)}), nil
+		State: f.State, Prompt: f.Hint, ExpiresAt: expText(f.ExpiresAt),
+		Fields: methodFields(f.Method)}), nil
 }
 
 // flowResult 把 LoginFlow 摊平成 StatusResult（错误进 Error 字段，Go error 恒 nil —— 契约惯例）。

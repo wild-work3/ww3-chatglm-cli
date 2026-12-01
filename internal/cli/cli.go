@@ -220,6 +220,9 @@ type handler func(c *pcli.Command) int
 // Main 是进程入口（main.go 调用），返回退出码。
 func Main(argv []string) int {
 	app := pcli.NewApp("glm2cli", "智谱清言(chatglm.cn) 私有接口 CLI / ww3 渠道插件（glm）", "")
+	channelManifest := channel.Manifest()
+	app.SetManifestVersion(channelManifest.ID, channelManifest.Version,
+		channelManifest.Protocol.Min, channelManifest.Protocol.Max) // --version 自报身份（W3-57）
 	handlers := registerAll(app)
 	cmd, err := app.Parse(argv)
 	if err == pcli.ErrHelp {

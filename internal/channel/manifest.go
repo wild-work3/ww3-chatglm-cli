@@ -5,6 +5,7 @@ package channel
 import (
 	"context"
 
+	pcli "wild-work3/chatglm-cli/internal/protocol/cli"
 	"wild-work3/chatglm-cli/internal/protocol/jsonl"
 	"wild-work3/chatglm-cli/internal/protocol/meta"
 	"wild-work3/chatglm-cli/internal/protocol/plugin"
@@ -13,7 +14,7 @@ import (
 // Manifest 返回 ww3 渠道插件清单（PLUGIN_CLI §4）。
 func Manifest() meta.Manifest {
 	return meta.Manifest{
-		ID: ID, Name: Name, Version: Version, Kind: "channel",
+		ID: ID, Name: Name, Version: Version,
 		Protocol:    meta.ProtocolRng{Min: 1, Max: 1},
 		Execution:   meta.Execution{Control: "call", Conversation: "call", MaxWorkers: 4},
 		Icon:        "glm",
@@ -39,6 +40,8 @@ func Manifest() meta.Manifest {
 func (ch *Channel) Registry() *plugin.Registry {
 	reg := plugin.New()
 	reg.Lifecycle(Manifest())
+	// W3-59：请求/响应落盘（WW3_TRACE=1 时生效）。
+	reg.SetTrace(pcli.Trace(ch.Data, ID))
 
 	// ── 会话面 ──
 	reg.HandleStream("chat.generate", ch.ChatGenerate)
