@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "chatglm-cli",
-  "kind": "channel",
+  "exe": "chatglm-cli",
   "model": "glm/chatglm:moe_53f",
   "live_model": "glm/chatglm:moe_53f",
   "auth": {
@@ -16,6 +16,15 @@
     "nickname": "glm2cli-mock",
     "uid": "glm2cli-mock"
   },
+  "auth_name": "glm-mock",
+  "auth_prefixes": [
+    "chatglm",
+    "glm"
+  ],
+  "single_turn": true,
+  "no_token_usage": true,
+  "session": true,
+  "session_cid": "64a1b2c3d4e5f6071829ab3c",
   "routes": [
     {
       "method": "POST",
@@ -101,14 +110,6 @@
       "kind": "json",
       "body": "{\"status\":0,\"message\":\"ok\",\"result\":{\"success\":true}}"
     }
-  ],
-  "single_turn": true,
-  "no_token_usage": true,
-  "session": true,
-  "session_cid": "64a1b2c3d4e5f6071829ab3c",
-  "auth_prefixes": [
-    "chatglm",
-    "glm"
   ],
   "notes": [
     "web 逆向渠道（WEB_CLI_CONTRACT 案例 2）：会话管理 7 命令全实现",

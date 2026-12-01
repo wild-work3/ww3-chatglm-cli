@@ -5,7 +5,7 @@
 #   --target 交叉编译目标（windows|linux|darwin / amd64|arm64），缺省 = 本机
 #   --clean  只清本仓 dist/ 里的产物（不动运行数据目录）
 #   --debug  保留符号表/DWARF 与本机路径，便于本地排障
-#   --zip    再打一个插件包 dist/<id>-<version>-<os>-<arch>.zip（包根 = exe + manifest.json）
+#   --zip    再打一个插件包 dist/<id>-<version>-<os>-<arch>.zip（包根只有可执行文件）
 #
 # 包名带平台后缀是强制约定（W3-55）：同一版本号要为 6 个平台各发一个包，
 # 注册文件的 versions[].file 靠它区分。单一可执行文件在各平台的形态：
@@ -96,9 +96,10 @@ if [ "$DO_ZIP" = 1 ]; then
     echo "[zip] 找不到 zip / bsdtar / tar.exe，无法打插件包" >&2; exit 1
   fi
   rm -f "$OUT/$pkgname"
+  # W3-58：安装树不再有 manifest.json，发布包**只有可执行文件**（core 装好后跑入口自报身份）。
   case "$ZIPPER" in
-    */zip) ( cd "$OUT" && "$ZIPPER" -q "$pkgname" "$EXE" manifest.json ) ;;
-    *)     ( cd "$OUT" && "$ZIPPER" -a -cf "$pkgname" "$EXE" manifest.json ) ;;
+    */zip) ( cd "$OUT" && "$ZIPPER" -q "$pkgname" "$EXE" ) ;;
+    *)     ( cd "$OUT" && "$ZIPPER" -a -cf "$pkgname" "$EXE" ) ;;
   esac
   if command -v sha256sum >/dev/null; then
     ( cd "$OUT" && sha256sum "$pkgname" | tee "$pkgname.sha256" )
@@ -109,4 +110,4 @@ if [ "$DO_ZIP" = 1 ]; then
   echo "[zip] dist/$pkgname"
 fi
 
-ls -l --block-size=1 "$OUT" | awk 'NR>1 && $NF ~ /\.(exe|zip|sha256)$|^chatglm-cli$/ {printf "  %-42s %8.2f MB\n", $NF, $5/1048576}'
+ls -l "$OUT" | awk 'NR>1 && $NF ~ /\.(exe|zip|sha256)$|^chatglm-cli$/ {printf "  %-42s %8.2f MB\n", $NF, $5/1048576}'

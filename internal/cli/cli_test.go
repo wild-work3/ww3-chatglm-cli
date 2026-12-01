@@ -41,8 +41,12 @@ func TestManifestCommand(t *testing.T) {
 	if err := json.Unmarshal(b, &m); err != nil {
 		t.Fatalf("manifest 不是 JSON: %v", err)
 	}
-	if m["id"] != channel.ID || m["kind"] != "channel" {
+	// 插槽制（W3-71）：manifest 不再有 kind 字段，身份以 id 与 capabilities 为准
+	if m["id"] != channel.ID {
 		t.Fatalf("manifest 身份不对: %v", m)
+	}
+	if _, has := m["kind"]; has {
+		t.Fatalf("manifest 不应再声明 kind（插槽制 W3-71）: %v", m)
 	}
 	caps, _ := m["capabilities"].(map[string]any)
 	conv, _ := caps["conversation"].([]any)
