@@ -132,7 +132,7 @@ result/done/warn/error），stderr 只出日志；退出码 = glm.Error.Code：0
 
 ## 7. 作为「web 类逆向渠道 CLI 标准契约」的移植指引
 
-chatgpt-cli 等同类工具照此结构移植：`internal/protocol`（原样复制）+ `internal/<chan>`（内核）+
+chatgpt-cli 等同类工具照此结构移植：`require github.com/wild-work3/ww3-protocol` + `internal/<chan>`（内核）+
 `internal/channel`（IPC 归一层）+ `internal/cli`（ww3 风格壳）。必须对齐的硬点：
 call 只认 `--data`；manifest/ping/systemone/images 命令形制；authstore 嵌套形+轮换落盘+
 未知键保留；chat.generate 事件序列与 usage 归一；stderr/stdout 分离；退出码表。
