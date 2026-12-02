@@ -5,7 +5,7 @@
 #   --target 交叉编译目标（windows|linux|darwin / amd64|arm64），缺省 = 本机
 #   --clean  只清本仓 dist/ 里的产物（不动运行数据目录）
 #   --debug  保留符号表/DWARF 与本机路径，便于本地排障
-#   --zip    再打一个插件包 dist/<id>-<version>-<os>-<arch>.zip（包根只有可执行文件）
+#   --zip    额外产出发版资产 dist/<id>-<version>-<os>-<arch>[.exe] + .sha256（裸二进制）
 #
 # 包名带平台后缀是强制约定（W3-55）：同一版本号要为 6 个平台各发一个包，
 # 注册文件的 versions[].file 靠它区分。单一可执行文件在各平台的形态：
@@ -82,32 +82,21 @@ if [ "$DO_ZIP" = 1 ]; then
   id=$(sed -n 's/.*"id":[[:space:]]*"\([^"]*\)".*/\1/p' "$OUT/manifest.json" | head -1)
   ver=$(sed -n 's/.*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$OUT/manifest.json" | head -1)
   if [ -z "$id" ] || [ -z "$ver" ]; then
-    echo "[zip] manifest 缺 id/version" >&2; exit 1
+    echo "[pkg] manifest 缺 id/version" >&2; exit 1
   fi
-  pkgname="$id-$ver-$GOOS_T-$GOARCH_T.zip"
-  ZIPPER=$(command -v zip || true)
-  [ -n "$ZIPPER" ] || ZIPPER=$(command -v bsdtar || true)
-  if [ -z "$ZIPPER" ]; then
-    for t in /c/Windows/System32/tar.exe "$SYSTEMROOT/System32/tar.exe"; do
-      [ -f "$t" ] && ZIPPER="$t" && break
-    done
-  fi
-  if [ -z "$ZIPPER" ]; then
-    echo "[zip] 找不到 zip / bsdtar / tar.exe，无法打插件包" >&2; exit 1
-  fi
-  rm -f "$OUT/$pkgname"
-  # W3-58：安装树不再有 manifest.json，发布包**只有可执行文件**（core 装好后跑入口自报身份）。
-  case "$ZIPPER" in
-    */zip) ( cd "$OUT" && "$ZIPPER" -q "$pkgname" "$EXE" ) ;;
-    *)     ( cd "$OUT" && "$ZIPPER" -a -cf "$pkgname" "$EXE" ) ;;
-  esac
+  # 发版资产 = **裸二进制**，文件名带平台后缀（同名会互相覆盖，装错平台要到运行时才炸）。
+  # 不再打 zip：安装树本身没有 manifest.json，包内只剩一个可执行文件，打包只是多一层解压。
+  pkgname="$id-$ver-$GOOS_T-$GOARCH_T"
+  [ "$GOOS_T" = "windows" ] && pkgname="$pkgname.exe"
+  cp -f "$OUT/$EXE" "$OUT/$pkgname"
+  chmod 0755 "$OUT/$pkgname" 2>/dev/null || true   # Windows 忽略，Linux/macOS 必须可执行
   if command -v sha256sum >/dev/null; then
     ( cd "$OUT" && sha256sum "$pkgname" | tee "$pkgname.sha256" )
   elif command -v shasum >/dev/null; then
     # macOS 自带 shasum，没有 sha256sum
     ( cd "$OUT" && shasum -a 256 "$pkgname" | tee "$pkgname.sha256" )
   fi
-  echo "[zip] dist/$pkgname"
+  echo "[pkg] dist/$pkgname"
 fi
 
-ls -l "$OUT" | awk 'NR>1 && $NF ~ /\.(exe|zip|sha256)$|^chatglm-cli$/ {printf "  %-42s %8.2f MB\n", $NF, $5/1048576}'
+ls -l "$OUT" | awk 'NR>1 && $NF ~ /\.(exe|sha256)$/ {printf "  %-42s %8.2f MB\n", $NF, $5/1048576}'
