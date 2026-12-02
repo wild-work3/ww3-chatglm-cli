@@ -78,7 +78,7 @@ internal/{glm,channel}/testdata/contract.json   与 Python 仓逐字节一致的
 - **auth.\***：form 范式（粘贴 refresh_token）。begin 同步返回 `waiting_input`；
   finish 验活（强制刷新）→ uid/nickname 落 authstore → success（token 绝不回传）。
 - **accounts.list/remove**：离线操作 auths 目录；RefreshToken 空标 session_dead。
-- **stats.get**：`<data>/stat/stats.jsonl` 的 Query/Summarize/DailyRows。
+- **stats.get**：`<data>/stats/plugin@glm@<YYYYMMDD>.jsonl` 的 Query/Summarize/DailyRows（W3-58 起目录名 `stats`、平铺文件）。
 
 ### 3.3 数据目录（PLUGIN_CLI §5/§6）
 

@@ -12,10 +12,10 @@ import (
 	"time"
 
 	"wild-work3/chatglm-cli/internal/glm"
-	"wild-work3/chatglm-cli/internal/protocol/authflow"
-	"wild-work3/chatglm-cli/internal/protocol/jsonl"
-	"wild-work3/chatglm-cli/internal/protocol/meta"
-	"wild-work3/chatglm-cli/internal/protocol/stat"
+	"github.com/wild-work3/ww3-protocol/authflow"
+	"github.com/wild-work3/ww3-protocol/jsonl"
+	"github.com/wild-work3/ww3-protocol/meta"
+	"github.com/wild-work3/ww3-protocol/stat"
 )
 
 // ModelsList 返回静态模型表（上游无公开模型接口，静态表即权威；glm-ext 同款结论）。

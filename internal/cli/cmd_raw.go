@@ -11,7 +11,7 @@ import (
 
 	"wild-work3/chatglm-cli/internal/channel"
 	"wild-work3/chatglm-cli/internal/glm"
-	pcli "wild-work3/chatglm-cli/internal/protocol/cli"
+	pcli "github.com/wild-work3/ww3-protocol/cli"
 )
 
 func registerRaw(app *pcli.App, reg map[string]handler) {

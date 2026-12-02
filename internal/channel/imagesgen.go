@@ -29,8 +29,8 @@ import (
 
 	"wild-work3/chatglm-cli/internal/glm"
 	"wild-work3/chatglm-cli/internal/imgutil"
-	"wild-work3/chatglm-cli/internal/protocol/jsonl"
-	"wild-work3/chatglm-cli/internal/protocol/stat"
+	"github.com/wild-work3/ww3-protocol/jsonl"
+	"github.com/wild-work3/ww3-protocol/stat"
 )
 
 const maxRefBytes = 24 << 20 // 参考图字节合计上限

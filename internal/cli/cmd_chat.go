@@ -20,9 +20,9 @@ import (
 	"time"
 
 	"wild-work3/chatglm-cli/internal/glm"
-	pcli "wild-work3/chatglm-cli/internal/protocol/cli"
-	"wild-work3/chatglm-cli/internal/protocol/jsonl"
-	"wild-work3/chatglm-cli/internal/protocol/plugin"
+	pcli "github.com/wild-work3/ww3-protocol/cli"
+	"github.com/wild-work3/ww3-protocol/jsonl"
+	"github.com/wild-work3/ww3-protocol/plugin"
 )
 
 func registerChat(app *pcli.App, reg map[string]handler) {

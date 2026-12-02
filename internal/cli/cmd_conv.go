@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"wild-work3/chatglm-cli/internal/glm"
-	pcli "wild-work3/chatglm-cli/internal/protocol/cli"
+	pcli "github.com/wild-work3/ww3-protocol/cli"
 )
 
 func mustCID(v, what string) (string, error) {

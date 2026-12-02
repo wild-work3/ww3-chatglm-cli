@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"wild-work3/chatglm-cli/internal/glm"
-	"wild-work3/chatglm-cli/internal/protocol/jsonl"
-	"wild-work3/chatglm-cli/internal/protocol/stat"
+	"github.com/wild-work3/ww3-protocol/jsonl"
+	"github.com/wild-work3/ww3-protocol/stat"
 )
 
 // 插件标识（manifest 与模型前缀）。

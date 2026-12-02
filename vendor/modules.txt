@@ -1,0 +1,25 @@
+# github.com/wild-work3/ww3-protocol v1.2.0
+## explicit; go 1.21
+github.com/wild-work3/ww3-protocol/authflow
+github.com/wild-work3/ww3-protocol/chat
+github.com/wild-work3/ww3-protocol/cli
+github.com/wild-work3/ww3-protocol/jsonl
+github.com/wild-work3/ww3-protocol/meta
+github.com/wild-work3/ww3-protocol/plugin
+github.com/wild-work3/ww3-protocol/rpc
+github.com/wild-work3/ww3-protocol/stat
+# golang.org/x/image v0.18.0
+## explicit; go 1.18
+golang.org/x/image/bmp
+golang.org/x/image/ccitt
+golang.org/x/image/draw
+golang.org/x/image/font
+golang.org/x/image/font/basicfont
+golang.org/x/image/math/f64
+golang.org/x/image/math/fixed
+golang.org/x/image/riff
+golang.org/x/image/tiff
+golang.org/x/image/tiff/lzw
+golang.org/x/image/vp8
+golang.org/x/image/vp8l
+golang.org/x/image/webp

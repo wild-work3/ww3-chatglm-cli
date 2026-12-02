@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"wild-work3/chatglm-cli/internal/protocol/meta"
+	"github.com/wild-work3/ww3-protocol/meta"
 )
 
 // MemberInfo 会员与积分信息（来自 EP_MEMBER_INFO）。

@@ -16,10 +16,10 @@ import (
 	"time"
 
 	"wild-work3/chatglm-cli/internal/glm"
-	"wild-work3/chatglm-cli/internal/protocol/chat"
-	"wild-work3/chatglm-cli/internal/protocol/jsonl"
-	"wild-work3/chatglm-cli/internal/protocol/plugin"
-	"wild-work3/chatglm-cli/internal/protocol/stat"
+	"github.com/wild-work3/ww3-protocol/chat"
+	"github.com/wild-work3/ww3-protocol/jsonl"
+	"github.com/wild-work3/ww3-protocol/plugin"
+	"github.com/wild-work3/ww3-protocol/stat"
 )
 
 // pluginEmit 短别名。

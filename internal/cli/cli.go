@@ -21,7 +21,7 @@ import (
 	"syscall"
 	"time"
 
-	pcli "wild-work3/chatglm-cli/internal/protocol/cli"
+	pcli "github.com/wild-work3/ww3-protocol/cli"
 
 	"wild-work3/chatglm-cli/internal/channel"
 	"wild-work3/chatglm-cli/internal/glm"

@@ -5,10 +5,10 @@ package channel
 import (
 	"context"
 
-	pcli "wild-work3/chatglm-cli/internal/protocol/cli"
-	"wild-work3/chatglm-cli/internal/protocol/jsonl"
-	"wild-work3/chatglm-cli/internal/protocol/meta"
-	"wild-work3/chatglm-cli/internal/protocol/plugin"
+	pcli "github.com/wild-work3/ww3-protocol/cli"
+	"github.com/wild-work3/ww3-protocol/jsonl"
+	"github.com/wild-work3/ww3-protocol/meta"
+	"github.com/wild-work3/ww3-protocol/plugin"
 )
 
 // Manifest 返回 ww3 渠道插件清单（PLUGIN_CLI §4）。
