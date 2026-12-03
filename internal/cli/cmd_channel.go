@@ -1,10 +1,13 @@
-// cmd_channel.go —— ww3 PLUGIN_CLI 契约的四个必需命令 + 可选能力命令。
+// cmd_channel.go —— ww3 PLUGIN_CLI 契约的必需命令 + 本渠道支持的可选能力命令。
 //
 // 这些命令是 core 的调用面，行为逐条对齐 protocol/docs/PLUGIN_CLI.md §2：
 //   - call  ：stdin 读一帧 invoke → 事件流 + 一帧 result → 退出（一请求一进程，W3-20）；
 //   - manifest ：打印 manifest.json（--out 落文件）；
 //   - ping  ：自检，逐方法打 ✓/✗ 到 stderr；
-//   - systemone ：glm 渠道不支持 systemone.decide，命令仍须存在（§2.1.2 姿势）。
+//   - images  ：生图（契约命令，spawn 自身 call 走真实 IPC）。
+//
+// 不再提供 `systemone` 占位命令（W3-84）：本渠道 manifest 不声明 `systemone.decide`，
+// 按契约「命令存在性跟随能力声明」，未声明就无需提供；调用方查 manifest 即可。
 //
 // call 只接受 --data（§3）：业务参数全部从 params 来，渠道配置走
 // params.channel_config / <data>/config.json。
@@ -86,14 +89,5 @@ func registerChannel(app *pcli.App, reg map[string]handler) {
 			}
 			return 0
 		}
-	}
-	{
-		c := app.Cmd("systemone", "（本渠道不支持 systemone.decide：存在但恒报 not_supported）")
-		c.Str("data", "", "数据目录（仅对齐通用开关）")
-		reg["systemone"] = func(*pcli.Command) int {
-			fmt.Fprintln(os.Stderr, "not_supported: glm 渠道未实现 systemone.decide")
-			return 2
-		}
-
 	}
 }

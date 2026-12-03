@@ -28,7 +28,7 @@ import (
 )
 
 // VERSION 与 go.mod 保持一致（发版时同步）。
-const VERSION = "2.0.0"
+const VERSION = "2.0.1"
 
 // env 是一次进程生命周期的共享状态。
 type env struct {
@@ -53,7 +53,7 @@ func addCommon(c *pcli.Command) *common {
 		base:     c.Str("base-url", "", "上游基址覆盖（一般不改）"),
 		proxy:    c.Str("proxy", "", "代理地址（如 http://127.0.0.1:10809）；缺省跟随 HTTPS_PROXY"),
 		timeout:  c.Int("timeout", 0, "非流式请求超时（秒）；流式不受限"),
-		debug:    c.Bool("debug", false, "详细日志到 stderr"),
+		debug:    c.Bool("debug", pcli.DebugEnabled(), "详细日志到 stderr（缺省跟随 WW3_DEBUG）"),
 		insecure: c.Bool("insecure", false, "跳过 TLS 校验（仅本地抓包调试）"),
 	}
 }

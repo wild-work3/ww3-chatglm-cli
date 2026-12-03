@@ -117,7 +117,7 @@ func runSchema() int {
 			// 契约命令（PLUGIN_CLI §2）
 			"call", "manifest", "ping",
 			// 可选能力命令
-			"images", "systemone",
+			"images",
 			// glm 便利命令
 			"chat", "models", "agents", "user", "accounts", "auth", "login",
 			"conv-list", "conv-show", "conv-history", "conv-rename", "conv-delete", "conv-stop", "conv-read",

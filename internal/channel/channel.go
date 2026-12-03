@@ -23,7 +23,7 @@ import (
 const (
 	ID      = "glm"
 	Name    = "智谱清言"
-	Version = "2.0.0"
+	Version = "2.0.1"
 )
 
 // Errf 快捷构造 jsonl.ErrObj。

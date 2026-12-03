@@ -61,13 +61,18 @@ func TestManifestCommand(t *testing.T) {
 	}
 }
 
-func TestSystemoneNotSupported(t *testing.T) {
+// TestSystemoneNotDeclared 锁定 W3-84：本渠道 manifest 不声明 systemone.decide，
+// 因此不再提供占位命令——`systemone` 就是未知命令（退出码 2）。
+//
+// 旧契约要求「命令存在但恒回 not_supported」；现在命令的存在性跟随能力声明，
+// 占位不再必要（它只会让 --help / schema 的能力描述与真实能力不符）。
+func TestSystemoneNotDeclared(t *testing.T) {
 	_, errTxt, code := capture(t, func() int { return Main([]string{"systemone"}) })
-	if code == 0 {
-		t.Fatal("systemone 必须非 0 退出")
+	if code != 2 {
+		t.Fatalf("未声明的可选能力应为未知命令（退出码 2），实际 %d", code)
 	}
-	if !strings.Contains(errTxt, "not_supported") {
-		t.Fatalf("stderr 缺 not_supported: %q", errTxt)
+	if !strings.Contains(errTxt, "未知命令") && !strings.Contains(errTxt, "unknown") {
+		t.Fatalf("应提示未知命令: %q", errTxt)
 	}
 }
 
