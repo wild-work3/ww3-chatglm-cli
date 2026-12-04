@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智谱清言</title>
+<meta name="color-scheme" content="dark light">
+<!-- 主题预置：在样式表之前应用，避免首屏闪烁（同源读宿主 localStorage） -->
+<script>
+(function () {
+  var el = document.documentElement, t = {};
+  try { t = JSON.parse(localStorage.getItem('ww3.theme') || '{}'); } catch (e) {}
+  var mode = t.mode || 'auto';
+  var dark = mode === 'dark' || (mode === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
+  el.setAttribute('data-mode', dark ? 'dark' : 'light');
+  el.setAttribute('data-accent', t.accent || 'blue');
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="dhead">
+    <div class="dhead-title">
+      <h1>智谱清言</h1>
+      <span class="dhead-sub">会话管理（列表 / 历史 / 改名 / 删除）· 更多渠道配置与功能后续加入</span>
+    </div>
+    <button class="btn primary" id="btnBack" hidden>← 返回列表</button>
+  </header>
+
+  <!-- 列表视图 -->
+  <section id="listView">
+    <!-- 工具栏：账号 + agent + 标题过滤 + 刷新。四项同一行；窄屏按 flex-wrap
+         自动换行（两个下拉框先各占一行——它们承载「数据来自谁/哪个助手」）。 -->
+    <div class="toolbar">
+      <label class="acct-pick" id="acctPickWrap" hidden>
+        <span class="acct-pick-lbl">账号</span>
+        <select id="acctPick" class="ipt sel"></select>
+      </label>
+      <label class="acct-pick" id="agentPickWrap" hidden>
+        <span class="acct-pick-lbl">助手</span>
+        <select id="agentPick" class="ipt sel"></select>
+      </label>
+      <input id="grep" class="ipt" placeholder="按标题过滤（当前页）…" autocomplete="off">
+      <button class="btn" id="btnRefresh">刷新</button>
+    </div>
+    <div id="listBody" class="list-body">
+      <div class="empty" id="listEmpty">正在加载…</div>
+    </div>
+    <!-- 翻页条：每页 20 条。上游 recent_list 无 total，因此只显示页码不显示总数。 -->
+    <div id="pager" class="pager" hidden></div>
+  </section>
+
+  <!-- 详情视图 -->
+  <section id="detailView" hidden>
+    <div class="detail-head">
+      <h2 id="detailTitle">—</h2>
+      <span class="muted" id="detailMeta"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="btnRename">改名</button>
+      <button class="btn danger" id="btnDelete">删除</button>
+      <button class="btn" id="btnExport">导出 Markdown</button>
+    </div>
+    <div id="detailBody" class="detail-body">
+      <div class="empty">正在加载…</div>
+    </div>
+  </section>
+
+  <div class="err" id="errBox" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

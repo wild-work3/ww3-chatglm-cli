@@ -428,3 +428,11 @@ func orText(s, alt string) string {
 	}
 	return s
 }
+
+// CloseIdle 释放空闲连接（客户端无资源需要显式关闭，面板/一次性调用用后即弃，
+// 但长连接留在池里会白占句柄——会话管理这类低频请求调一次即可）。
+func (c *Client) CloseIdle() {
+	if c != nil && c.hc != nil {
+		c.hc.CloseIdleConnections()
+	}
+}

@@ -84,13 +84,89 @@ func (c *Client) Models() (json.RawMessage, error) {
 }
 
 // ConvList 单页原始请求（body {page,page_size}，翻页是纯页码）。
-// 一般请用 ConvListAll：对外只见完整列表，调用方不感知分页（contract.json pagination）。
+// 面试只取一页请用 ConvListPage；需要完整列表（导出类动作）才用 ConvListAll。
 func (c *Client) ConvList(page, size int) (json.RawMessage, error) {
 	return c.Do(http.MethodPost, EP_CONV_LIST, nil,
 		map[string]any{"page": page, "page_size": size})
 }
 
+// ConvPage 是一页会话列表（上限为调用方给的 limit，不是上游页大小）。
+//
+// 上游只有 page/page_size + has_more，**没有 total**，因此 Total 恒为 -1（未知）,
+// 翻页判断只看 HasNext — 不臆造总数（R49）。
+type ConvPage struct {
+	Items   []json.RawMessage `json:"items"`
+	Total   int               `json:"total"` // -1 = 上游未提供
+	Offset  int               `json:"offset"`
+	Limit   int               `json:"limit"`
+	HasPrev bool              `json:"has_prev"`
+	HasNext bool              `json:"has_next"`
+}
+
+// ConvListPage 取一页会话（W3-84，对标 chatgpt 的 ConvListPage）。
+//
+// 上游分页单位是 page_size（固定 20），而面板要的是 offset/limit 语义，
+// 所以这里做一次适配：按对齐的页拉取，丢掉 offset 前的、凑够 limit 即停。
+// 必然**不会**翻到底——旧 ConvListAll 会把 20 条/页串行拉完，会话多的账号首屏要等十几秒。
+func (c *Client) ConvListPage(offset, limit int) (*ConvPage, error) {
+	if limit <= 0 {
+		limit = DEFAULT_PAGE_SIZE
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	size := DEFAULT_PAGE_SIZE // 上游固定值；改大无效（实测被忽略）
+	page := offset/size + 1
+	skip := offset % size
+
+	out := make([]json.RawMessage, 0, limit)
+	hasNext := false
+	for {
+		res, err := c.ConvList(page, size)
+		if err != nil {
+			return nil, err
+		}
+		var body struct {
+			HasMore bool              `json:"has_more"`
+			List    []json.RawMessage `json:"conversation_list"`
+		}
+		if err := json.Unmarshal(res, &body); err != nil {
+			return nil, NewErr(CUpstream, "recent_list 响应结构异常: %v", err)
+		}
+		items := body.List
+		if skip > 0 {
+			if skip >= len(items) {
+				skip -= len(items)
+				items = nil
+			} else {
+				items, skip = items[skip:], 0
+			}
+		}
+		truncated := false // 本页内就被 limit 截断 ⇒ 一定有下一页
+		for _, it := range items {
+			if len(out) >= limit {
+				truncated = true
+				break
+			}
+			out = append(out, it)
+		}
+		// 两种「有下一页」：本页还没取完（truncated），或本页取完但上游还有更多页。
+		// 必须两者都判——只判 truncated 会在「恰好凑满一整页」时多发一次请求（实测踩过）。
+		hasNext = truncated || (body.HasMore && len(out) >= limit)
+		if hasNext || !body.HasMore {
+			break
+		}
+		page++
+		if page > 1000 { // 防御上限：has_more 异常时不至于死循环
+			return nil, NewErr(CUpstream, "recent_list 翻页异常（超过 1000 页仍 has_more）")
+		}
+	}
+	return &ConvPage{Items: out, Total: -1, Offset: offset, Limit: limit,
+		HasPrev: offset > 0, HasNext: hasNext}, nil
+}
+
 // ConvListAll 内部翻页直到 has_more=false，返回全部会话原样 JSON。
+// **只给导出类动作用**：串行翻页，会话多时要十几秒，不得放进面板首屏路径（W3-84）。
 func (c *Client) ConvListAll() ([]json.RawMessage, error) {
 	var out []json.RawMessage
 	for page := 1; ; page++ {

@@ -27,7 +27,7 @@ func mustCID(v, what string) (string, error) {
 
 func registerConv(app *pcli.App, reg map[string]handler) {
 	{
-		c := app.Cmd("conv-list", "会话列表（内部翻页一次取全量）")
+		c := app.Cmd("conv-list", "会话列表（分页：--limit/-offset 作用在过滤后序列）")
 		agent := c.Str("agent", "", "按 assistant_id 过滤（含别名 main|drawing|read|video|study|search|ppt）")
 		grep := c.Str("grep", "", "按标题子串过滤")
 		limit := c.Int("limit", 0, "最多返回条数（0=不限，契约 §4）")
@@ -84,9 +84,15 @@ func newEnv(cf *common) *env {
 	return e
 }
 
+// runConvList 列会话。
+//
+// W3-84 起改走「单页 + 向上面翻」：旧实现无论 --limit 多少都先 ConvListAll
+// 把全部会话拉完，会话多的账号要等十几秒；现在按 --limit（缺省不限）逐页拉，
+// 凑够就停。--offset/--limit 作用在**过滤后**的序列上（契约 §4，与面板一致）。
 func runConvList(agent, grep *string, limit, offset *int, cf *common) int {
 	e := newEnv(cf)
 	_, c, err := e.client(cf)
+	defer c.CloseIdle()
 	if err != nil {
 		e.fail(err)
 		return code(err)
@@ -96,34 +102,45 @@ func runConvList(agent, grep *string, limit, offset *int, cf *common) int {
 		e.fail(err)
 		return code(err)
 	}
-	list, err := c.ConvListAll()
-	if err != nil {
-		e.fail(err)
-		return code(err)
+	want := *limit
+	if want <= 0 {
+		want = 0 // 0 = 不限：一路翻到 has_more=false（只在确实必要的时候才付这个代价）
 	}
-	n, skip := 0, 0
-	for _, raw := range list {
-		var m struct {
-			AssistantID string `json:"assistant_id"`
-			Title       string `json:"title"`
+	n, skip, page := 0, 0, 0
+	const batch = 20 // 上游固定页大小
+	for {
+		p, err := c.ConvListPage(page, batch)
+		if err != nil {
+			e.fail(err)
+			return code(err)
 		}
-		_ = json.Unmarshal(raw, &m)
-		if aid != "" && m.AssistantID != aid {
-			continue
+		for _, raw := range p.Items {
+			var m struct {
+				AssistantID string `json:"assistant_id"`
+				Title       string `json:"title"`
+			}
+			_ = json.Unmarshal(raw, &m)
+			if aid != "" && m.AssistantID != aid {
+				continue
+			}
+			if *grep != "" && !strings.Contains(m.Title, *grep) {
+				continue
+			}
+			if *offset > 0 && skip < *offset {
+				skip++
+				continue
+			}
+			if want > 0 && n >= want {
+				e.result("conv-list", map[string]any{"count": n})
+				return 0
+			}
+			e.ev(&glm.Event{Type: "item", Cmd: "conv-list", Data: raw})
+			n++
 		}
-		if *grep != "" && !strings.Contains(m.Title, *grep) {
-			continue
-		}
-		// --offset 先跳过 N 条，--limit 再截断（均对过滤后的序列生效，契约 §4）
-		if *offset > 0 && skip < *offset {
-			skip++
-			continue
-		}
-		if *limit > 0 && n >= *limit {
+		page += batch
+		if !p.HasNext {
 			break
 		}
-		e.ev(&glm.Event{Type: "item", Cmd: "conv-list", Data: raw})
-		n++
 	}
 	e.result("conv-list", map[string]any{"count": n})
 	return 0

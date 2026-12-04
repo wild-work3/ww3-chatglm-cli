@@ -9,6 +9,7 @@ func registerAll(app *pcli.App) map[string]handler {
 	registerChat(app, reg)
 	registerConv(app, reg)
 	registerInfo(app, reg)
+	registerServe(app, reg)
 	registerRaw(app, reg)
 	return reg
 }

@@ -189,20 +189,13 @@ func readStdin() (string, error) {
 }
 
 // resolveAgent 把别名展开成 assistant_id（glm 私有便利层；--ratio 是生图显式信号）。
+// 别名表已下沉到 channel.ResolveAgentID 与 IPC 方法共用（W3-84），此处只保留
+// 「给了 --ratio 就走画图」这条 CLI 专属语义。
 func resolveAgent(alias, ratio string) (string, error) {
-	m := map[string]string{"main": glm.DEFAULT_ASSISTANT, "drawing": glm.ASSISTANT_DRAWING,
-		"read": glm.ASSISTANT_READ, "video": glm.ASSISTANT_VIDEO, "study": glm.ASSISTANT_STUDY,
-		"search": channel.AssistantSearch, "ppt": channel.AssistantPPT}
 	if ratio != "" && (alias == "" || alias == "main") {
 		return glm.ASSISTANT_DRAWING, nil
 	}
-	if id, ok := m[alias]; ok {
-		return id, nil
-	}
-	if alias == "" || glm.CIDPattern.MatchString(alias) {
-		return alias, nil
-	}
-	return "", glm.NewErr(glm.CUsage, "--agent 未知: %q（可用 main|drawing|read|video|study|search|ppt 或 24 位 hex）", alias)
+	return channel.ResolveAgentID(alias) // 别名表与 IPC 方法共用一份（W3-84）
 }
 
 func mask(tok string) string {

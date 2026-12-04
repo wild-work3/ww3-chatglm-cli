@@ -1,0 +1,96 @@
+/* 智谱清言 dashboard 面板样式（对标 chatgpt-cli，W3-84）。
+
+   主题令牌有意独立维护一份（插件页在 iframe 内，CSS 变量不跨文档共享）。
+   改主题令牌时与本面板的 data-mode 预置脚本保持同步。 */
+:root {
+  --bg: #0f1115; --panel: #171a21; --panel2: #1e222b;
+  --border: #2a2f3a; --border-strong: #3a4252;
+  --text: #e6e6e6; --text-2: #b9c0cd; --muted: #8b93a3;
+  --primary: #3b6ef6; --primary-strong: #2f5cd4; --primary-soft: rgba(59, 110, 246, .14);
+  --danger: #FF4D4F;
+}
+html[data-mode="light"] {
+  --bg: #f5f6f8; --panel: #ffffff; --panel2: #f0f2f5;
+  --border: #e3e6eb; --border-strong: #d0d5dd;
+  --text: #1f2329; --text-2: #4a5261; --muted: #8a93a3;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; }
+/* 内容页统一宽度 1080px（W3-79）：与 core / gateway / agent-hook 内容页一致，
+   否则切标签时面板宽度会跳变。改这里时四处同改。 */
+.page { max-width: 1080px; margin: 0 auto; padding: 20px 22px; }
+
+.dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.dhead h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.dhead-sub { color: var(--muted); font-size: 12px; }
+.dhead .btn { margin-left: auto; }
+
+/* 工具栏：账号选择 + 标题过滤 + 刷新，三项同一行（W3-80）。
+   账号框是数据来源，给它一个固定下限宽（不参与 flex:1 拉伸）；
+   标题过滤吸走剩余宽度。 */
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.toolbar .ipt { flex: 1 1 auto; margin: 0; min-width: 0; }
+.toolbar .btn { flex: 0 0 auto; }
+
+/* 账号选择：label + select 成组。select 的宽度压着内容长（昵称）+ 一个上限，
+   不跟着容器无限制长；min-width 保证窄屏下也看得见名字。 */
+.acct-pick { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.acct-pick-lbl { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.acct-pick .sel {
+  max-width: 230px; min-width: 110px; padding: 7px 8px; cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+/* 窄屏（<=620px）：账号框独占一行（它承载“数据来自谁”，不该被挤到只剩几个字），
+   标题过滤与刷新留在第二行。靠 flex-basis:100% 让它先占满一行。 */
+@media (max-width: 620px) {
+  .acct-pick { flex: 1 1 100%; }
+  .acct-pick .sel { flex: 1 1 auto; max-width: none; }
+}
+.ipt { padding: 7px 10px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; outline: none; }
+.ipt:focus { border-color: var(--primary); }
+
+.btn { padding: 7px 14px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); border-radius: 6px; cursor: pointer; font-size: 13px; }
+.btn:hover { border-color: var(--border-strong); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-strong); }
+
+.list-body { display: flex; flex-direction: column; gap: 8px; }
+.conv-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.conv-card:hover { border-color: var(--primary); }
+.conv-main { flex: 1 1 auto; min-width: 0; }
+.conv-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-snippet { color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+.detail-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.detail-head h2 { margin: 0; font-size: 16px; }
+.detail-head .muted { color: var(--muted); font-size: 12px; }
+.spacer { flex: 1 1 auto; }
+
+.detail-body { display: flex; flex-direction: column; gap: 16px; }
+.turn { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.turn-q { color: var(--text); font-weight: 600; white-space: pre-wrap; word-break: break-word; }
+.turn-a { color: var(--text-2); white-space: pre-wrap; word-break: break-word; margin-top: 6px; }
+.turn-r { color: var(--muted); font-size: 12px; border-left: 2px solid var(--border-strong); padding-left: 8px; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+.turn-r::before { content: "思考过程："; color: var(--muted); }
+.turn-meta { color: var(--muted); font-size: 11px; margin-top: 6px; }
+
+.empty { color: var(--muted); text-align: center; padding: 28px 0; }
+/* 翻页条（W3-84）：两端对齐，中间是页码与总数。窄屏只靠 flex-wrap 换行，不隐藏任何按钮 */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.pager .pager-info { color: var(--muted); font-size: 12px; }
+.pager .btn[disabled] { opacity: .45; cursor: default; }
+.err { color: var(--danger); padding: 10px 14px; border: 1px solid var(--danger); border-radius: 6px; margin-top: 12px; }/* 危险操作按钮（删除）：与普通按钮同形，只换边框/文字色，避免误点。
+   不填满主色——它不该在视觉上比「返回列表」更吸引人。 */
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn.danger:hover { background: rgba(255, 77, 79, .12); }
+
+/* 轻提示（改名/删除成功后 2.6s 自动消失）。固定底部居中，不挤动布局。 */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 8px; padding: 9px 16px; font-size: 13px; z-index: 20;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
