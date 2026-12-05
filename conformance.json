@@ -130,6 +130,6 @@
     "manifest.id=glm；IDE 指纹通道（WEB 通道画图族需动态风控，无法离线复刻）",
     "conv-read 按契约用 --message-id（history_id）",
     "模型清单是静态的（不打上游）",
-    "积分/签到/额度刷新合并自 glm-ext（accounts.checkin/refresh/resource_detail、credits.get）"
+    "积分/签到/额度刷新合并自 glm-ext（rewards.claim/refresh/resource_detail、credits.get）"
   ]
 }

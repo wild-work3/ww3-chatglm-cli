@@ -181,9 +181,9 @@ func (ch *Channel) AccountRefresh(ctx context.Context, params jsonl.RawMessage) 
 	return mustJSON(map[string]any{"ok": true, "message": msg}), nil
 }
 
-// AccountCheckin 签到（= 保活对话 + 领每日登录积分）。params: {uid, config}，uid 缺省则全账号。
+// RewardsClaim 签到（= 保活对话 + 领每日登录积分）。params: {uid, config}，uid 缺省则全账号。
 // 只有**全部失败**才返回错误：部分成功也应当视为成功（否则面板会误导用户去重新登录）。
-func (ch *Channel) AccountCheckin(ctx context.Context, params jsonl.RawMessage) (json.RawMessage, *jsonl.ErrObj) {
+func (ch *Channel) RewardsClaim(ctx context.Context, params jsonl.RawMessage) (json.RawMessage, *jsonl.ErrObj) {
 	var p struct {
 		UID    string          `json:"uid"`
 		Config json.RawMessage `json:"config"`

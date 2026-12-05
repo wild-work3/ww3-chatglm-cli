@@ -25,7 +25,7 @@ func Manifest() meta.Manifest {
 			// images.generate 归控制面（PLUGIN_PROTOCOL §5.8）；systemone.decide 本渠道**不声明**
 			// （上游无结构化决策接口），因此既不需方法句柄也不需 CLI 占位命令（W3-84）。
 			Control: []string{"models.list", "config.schema", "config.get", "config.set",
-				"accounts.list", "accounts.remove", "accounts.refresh", "accounts.checkin",
+				"accounts.list", "accounts.remove", "accounts.refresh", "rewards.claim",
 				"accounts.resource_detail", "credits.get",
 				"auth.methods", "auth.begin", "auth.status", "auth.finish", "auth.cancel",
 				"images.generate", "stats.get",
@@ -70,7 +70,7 @@ func (ch *Channel) Registry() *plugin.Registry {
 	reg.Handle("accounts.remove", ch.AccountsRemove)
 	// 账号生命周期（合并自 glm-ext：保活续期 / 签到 / 额度明细 / 积分余额）
 	reg.Handle("accounts.refresh", ch.AccountRefresh)
-	reg.Handle("accounts.checkin", ch.AccountCheckin)
+	reg.Handle("rewards.claim", ch.RewardsClaim)
 	reg.Handle("accounts.resource_detail", ch.ResourceDetail)
 	reg.Handle("credits.get", ch.CreditsGet)
 	reg.Handle("auth.methods", ch.AuthMethods)

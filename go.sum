@@ -1,4 +1,6 @@
 github.com/wild-work3/ww3-protocol v1.3.1 h1:1oR0Pal25zQ/lin2fERd2ukwWVJYkx+1Q3z5gXoCBGo=
 github.com/wild-work3/ww3-protocol v1.3.1/go.mod h1:tvW8pBFNHa7DMt6hA7cgRhM/4aZVxrzntpY51WZrBm4=
+github.com/wild-work3/ww3-protocol v1.3.2 h1:LleFqkI74TxYWtV2+7+ZqNSKMz44RPxYY8ssfFrBVF4=
+github.com/wild-work3/ww3-protocol v1.3.2/go.mod h1:tvW8pBFNHa7DMt6hA7cgRhM/4aZVxrzntpY51WZrBm4=
 golang.org/x/image v0.18.0 h1:jGzIakQa/ZXI1I0Fxvaa9W7yP25TqT6cHIHn+6CqvSQ=
 golang.org/x/image v0.18.0/go.mod h1:4yyo5vMFQjVjUcVk4jEQcU9MGy/rulF5WvUILseCM2E=
